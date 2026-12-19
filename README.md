@@ -1,0 +1,26 @@
+# catz
+
+[Play catz](https://anthony-c-martin.github.io/catz/) — eight touch-first cat games.
+Tap, hold or drag to fill the paw meter. After ten actions, the game switches
+automatically. Tilt controls are optional. Open the site once online to cache it
+for offline play, or add it to your phone's home screen.
+
+## Development
+
+Use Node.js 24 and npm. Run `npm ci` and `npm run dev`, then open the local
+`/catz/` URL printed by Vite.
+
+```sh
+npx playwright install --only-shell chromium
+npm run build
+npm test
+```
+
+The build type-checks the app, tests and configuration, then writes the site
+and generated service worker to `dist/`. Playwright starts its own production
+preview. Use `npm run preview` to try the same build manually.
+
+GitHub Actions builds and tests pull requests. Passing builds on `main`
+deploy to GitHub Pages using the GitHub Actions publishing source.
+
+[Photo and audio credits](public/credits.txt)

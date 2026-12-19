@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>catz</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon180.png">
+<link rel="icon" href="assets/icon192.png">
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+</style>
+<link rel="stylesheet" href="./src/game.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <path id="star" d="M25 4 Q27 0 30 6 L35 16 46 18 Q52 19 47 25 L39 32 41 44 Q41 50 35 47 L25 42 14 47 Q8 49 10 42 L12 32 3 23 Q0 18 6 18 L17 16Z"/>
+  <path id="heart" d="M25 46 Q-6 25 4 11 Q14 -1 25 13 Q37 -1 46 11 Q56 25 25 46Z"/>
+  <path id="bolt" d="M29 3 Q32 1 32 6 L29 20 43 20 19 48 22 30 8 30Z"/>
+  <g id="paw" fill="currentColor" stroke="none">
+   <ellipse cx="8" cy="21" rx="5.5" ry="7" transform="rotate(-24 8 21)"/>
+   <ellipse cx="19" cy="11" rx="5.5" ry="7.5"/><ellipse cx="32" cy="11" rx="5.5" ry="7.5"/>
+   <ellipse cx="43" cy="21" rx="5.5" ry="7" transform="rotate(24 43 21)"/>
+   <path d="M9 38 Q9 33 19 24 Q25 18 32 24 Q46 37 39 43 C34 48 29 43 25 43 S9 49 9 38"/>
+  </g>
+  <path id="music" fill="currentColor" stroke="none" d="M17 12Q17 9 20 8L41 4Q45 3 45 7V34A9 8 -18 1 1 39 27V16L23 19V39A9 8 -18 1 1 17 32Z"/>
+  <g id="phone" fill="none" stroke-width="4"><rect x="15" y="5" width="20" height="40" rx="5" transform="rotate(20 25 25)"/><path d="M4 14L10 6M40 44L46 36M19 39L21 39"/></g>
+  <g id="kit" stroke-width="3.5">
+   <path fill="var(--paint)" d="M9 27H191L185 90C183 119 17 119 15 90Z"/>
+   <path fill="var(--ink)" opacity=".14" stroke="none" d="M9 28H191L185 90C183 119 17 119 15 90Q130 114 160 51Q52 63 9 34"/>
+   <path fill="none" stroke="var(--white)" opacity=".65" stroke-width="6" d="M24 42L40 92 66 48M134 48L160 92 176 42"/>
+   <path fill="var(--trim)" d="M12 85C27 108 173 108 188 85L188 96C178 123 22 123 12 96Z"/>
+   <path fill="var(--trim)" d="M5 23H195V36C191 64 9 64 5 36Z"/>
+   <ellipse fill="var(--cream)" cx="100" cy="24" rx="95" ry="20"/>
+   <path stroke="var(--shade)" fill="none" d="M20 25C30 9 170 9 180 25"/>
+   <path fill="var(--white)" d="M31 49q0 -5 10 -3v13q0 5 -10 2z M159 46q10 -2 10 3v12q-10 3 -10 -2z M36 93q0 -6 9 -3v12q0 4 -9 1z M155 90q9 -3 9 3v10q-9 3 -9 -1z"/>
+  </g>
+ </defs>
+</svg>
+<div id="sky" aria-hidden="true"></div>
+<header>
+ <div id="meter" role="progressbar" aria-label="Game progress" aria-valuenow="0">
+  <div id="fill"></div><svg viewBox="0 0 50 50"><use href="#paw"/></svg>
+  <svg viewBox="-2 -2 55 55"><use href="#star"/></svg>
+ </div>
+ <button id="tilt" hidden aria-label="Tilt controls" aria-pressed="false"><svg viewBox="0 0 50 50"><use href="#phone"/></svg></button>
+</header>
+<main>
+ <div id="field"></div>
+</main>
+<output aria-live="polite"></output>
+<script type="module" src="./src/game.ts"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+import { expect, test } from '@playwright/test';
+
+test('all eight games work offline and rotate only after ten actions', async ({ page, context }) => {
+  test.setTimeout(60000);
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('./');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await page.reload();
+
+  const meter = page.getByRole('progressbar');
+  const main = page.getByRole('main');
+  const played = new Set<string>();
+  const scenes = new Set<string | null>();
+  for (let round = 0; round < 8; round++) {
+    await expect(meter).toHaveAttribute('aria-valuenow', '0');
+    const name = await main.getAttribute('aria-label');
+    if (!name) throw new Error('Missing game name');
+    expect(played.has(name), name).toBe(false);
+    played.add(name);
+    scenes.add(await page.locator('#sky').getAttribute('data-scene'));
+    await main.evaluate(root => Promise.all([...root.querySelectorAll('img')].map(img => img.decode())));
+    if (name === 'Cat Magnet') {
+      const photos = await main.evaluate(root => [...root.querySelectorAll('img')].map(img => img.src));
+      expect(new Set(photos).size).toBe(8);
+    }
+    const buttons = main.getByRole('button');
+    const count = await buttons.count();
+    for (let i = 0; i < 10; i++) {
+      const toy = buttons.nth(i % count);
+      // Use keyboard activation for continuously moving targets.
+      if (name === 'Kitty Rain' || name === 'Kitty Pop') await toy.press('Enter');
+      else await toy.tap({force:true});
+      await expect(meter).toHaveAttribute('aria-valuenow', String((i+1)*10));
+    }
+    await expect(main).not.toHaveAttribute('aria-label', name);
+  }
+  expect(scenes.size).toBeGreaterThan(1);
+  expect(errors).toEqual([]);
+});
+
+test('tilting strikes once until the phone returns to neutral', async ({ page, context }) => {
+  await context.grantPermissions(['accelerometer','gyroscope']);
+  await page.goto('./');
+  const button = page.getByRole('button', {name:'Tilt controls'});
+  await button.tap();
+  await expect(button).toHaveAttribute('aria-pressed','true');
+  const tilt = (gamma: number) => page.evaluate(value => {
+    dispatchEvent(new DeviceOrientationEvent('deviceorientation', {beta:0, gamma:value}));
+  },gamma);
+  await page.waitForFunction(() => performance.now() > 350);
+  await tilt(0);
+  await tilt(24);
+  await page.waitForTimeout(350);
+  await tilt(24);
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','10');
+  await tilt(0);
+  await tilt(-24);
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','20');
+});
+
+test('the dog is audible while the other sounds are muted', async ({ page }) => {
+  await page.addInitScript(() => {
+    // Select the dog on the seventh tap. Measure the mixed output, not just a play call.
+    Math.random = () => .99;
+    window.AudioContext = class extends AudioContext {
+      constructor() {
+        super();
+        const analyser = this.createAnalyser();
+        analyser.connect(this.destination);
+        Object.defineProperty(this,'destination',{get:() => analyser});
+        const data = new Float32Array(analyser.fftSize);
+        Object.defineProperty(window,'peak',{get:() => {
+          analyser.getFloatTimeDomainData(data);
+          return Math.max(...data);
+        }});
+      }
+    };
+  });
+  await page.goto('./');
+  const drum = page.getByRole('button',{name:'Bass drum cat'});
+  for (let i = 0; i < 7; i++) await drum.tap();
+  await expect(page.locator('img[src="assets/dog.webp"]')).toBeAttached();
+  await page.waitForTimeout(300);
+  await page.waitForFunction(() => Reflect.get(window,'peak') > .06, undefined, {timeout:600});
+});
