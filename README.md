@@ -3,7 +3,9 @@
 [Play catz](https://anthony-c-martin.github.io/catz/) — eight touch-first cat games.
 Tap, hold or drag to fill the paw meter. After ten actions, the game switches
 automatically. Tilt controls are optional. Open the site once online to cache it
-for offline play, or add it to your phone's home screen.
+for offline play. Tap **Install catz** on mobile. On iPhone or iPad,
+use Safari's Share menu → Add to Home Screen → Add. If the browser doesn't
+offer native installation, the button shows manual steps.
 
 ## Development
 

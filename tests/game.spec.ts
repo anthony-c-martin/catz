@@ -7,7 +7,19 @@ test('all eight games work offline and rotate only after ten actions', async ({ 
   await page.goto('./');
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
-  await page.reload();
+  await page.goto('about:blank');
+  await page.goto('./');
+  const offlineFiles = ['app.webmanifest','assets/icon180.png','assets/icon192.png',
+    'assets/icon512.png','assets/meow.mp3','assets/woof.mp3'];
+  for (const file of offlineFiles) {
+    const response = await page.evaluate(async url => {
+      const result = await fetch(url);
+      return result.ok && (await result.blob()).size > 0;
+    },file);
+    expect(response,file).toBe(true);
+  }
+  const dismiss = page.getByRole('button',{name:'Dismiss install offer'});
+  if (await dismiss.isVisible()) await dismiss.tap();
 
   const meter = page.getByRole('progressbar');
   const main = page.getByRole('main');

@@ -1,6 +1,8 @@
 {
   "name": "catz",
   "short_name": "catz",
+  "id": "./",
+  "scope": "./",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffd35b",

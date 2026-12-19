@@ -1,6 +1,7 @@
 import { unlock, play, cheer } from './audio.ts';
 import { games, surprise, kittens } from './games.ts';
 import { balloons, cast, poses } from './cats.ts';
+import { offerInstall } from './install.ts';
 
 interface Toy {
   node: HTMLButtonElement;
@@ -272,8 +273,8 @@ function move(time: number) {
   frame = requestAnimationFrame(move);
 }
 
-document.addEventListener('pointerdown',unlock,true);
-document.addEventListener('keydown',unlock,true);
+field.addEventListener('pointerdown',unlock,true);
+field.addEventListener('keydown',unlock,true);
 
 const tiltButton = $('#tilt');
 let neutral: number | undefined, lastTiltHit = 0, armed = true;
@@ -297,6 +298,7 @@ function message(text: string) {
 }
 tiltButton.hidden = !(isSecureContext && 'DeviceOrientationEvent' in window && navigator.maxTouchPoints);
 tiltButton.onclick = async () => {
+  unlock();
   if (tiltButton.ariaPressed === 'true') {
     removeEventListener('deviceorientation',orient);
     tilt = 0;
@@ -319,6 +321,7 @@ tiltButton.onclick = async () => {
   }
 };
 start(0);
+if (import.meta.env.PROD) offerInstall();
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(error => {
   console.error('Offline setup failed', error);
   message('Offline play unavailable');
