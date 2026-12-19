@@ -72,6 +72,25 @@ test('tilting strikes once until the phone returns to neutral', async ({ page, c
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','20');
 });
 
+test('a completed touch unlocks playback without a second drum hit', async ({ page }) => {
+  await page.addInitScript(() => {
+    const session = {type:'auto'};
+    Object.defineProperty(navigator,'audioSession',{value:session});
+    let released = false;
+    window.addEventListener('touchend', () => { released = true; }, true);
+    window.AudioContext = class extends AudioContext {
+      get state(): AudioContextState { return 'suspended'; }
+      async resume() {
+        if (released) document.documentElement.dataset.resumed = session.type;
+      }
+    };
+  });
+  await page.goto('./');
+  await page.getByRole('button',{name:'Bass drum cat'}).tap();
+  await expect(page.locator('html')).toHaveAttribute('data-resumed','playback');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','10');
+});
+
 test('the dog is audible while the other sounds are muted', async ({ page }) => {
   await page.addInitScript(() => {
     // Select the dog on the seventh tap. Measure the mixed output, not just a play call.

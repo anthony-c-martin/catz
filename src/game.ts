@@ -275,6 +275,9 @@ function move(time: number) {
 }
 
 field.addEventListener('pointerdown',unlock,true);
+// Safari can defer audio until a completed touch. Retry without replaying the hit.
+field.addEventListener('touchend',unlock,true);
+field.addEventListener('click',unlock,true);
 field.addEventListener('keydown',unlock,true);
 
 const tiltButton = $('#tilt');

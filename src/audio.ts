@@ -35,8 +35,21 @@ async function sample(name: string) {
   return context.decodeAudioData(await response.arrayBuffer());
 }
 
+function resume() {
+  context.resume().catch(error => console.warn('Could not resume game audio', error));
+}
+
 export function unlock() {
   if (!context) {
+    // iOS otherwise treats Web Audio as ambient sound, subject to the silent switch.
+    const device: Navigator & { audioSession?: { type: string } } = navigator;
+    if (device.audioSession) {
+      try {
+        device.audioSession.type = 'playback';
+      } catch (error) {
+        console.warn('Playback mode unavailable; using default audio session', error);
+      }
+    }
     context = new AudioContext();
     mix = context.createGain();
     mix.connect(context.destination);
@@ -49,10 +62,10 @@ export function unlock() {
     setInterval(lullaby, 540);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) context.suspend();
-      else context.resume();
+      else resume();
     });
   }
-  if (context.state !== 'running') context.resume();
+  if (context.state !== 'running') resume();
 }
 
 export function play(mode: number, index: number, size = 0) {

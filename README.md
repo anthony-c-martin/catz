@@ -7,6 +7,10 @@ for offline play. Tap **Install catz** on mobile. On iPhone or iPad,
 use Safari's Share menu → Add to Home Screen → Add. If the browser doesn't
 offer native installation, the button shows manual steps.
 
+Tap a cat to start audio. On iPhone, catz requests media playback mode so
+sound can play in Silent Mode. If your browser doesn't support that mode,
+turn off Silent Mode and check the media volume.
+
 ## Development
 
 Use Node.js 24 and npm. Run `npm ci` and `npm run dev`, then open the local
