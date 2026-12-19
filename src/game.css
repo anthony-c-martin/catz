@@ -87,7 +87,7 @@ header button[aria-pressed=false]::after { content:""; position:absolute; width:
 #meter svg:last-child { right:-4%; fill:var(--gold); stroke-width:3.5; }
 #fill { position:absolute; inset:2px auto 2px 2px; width:calc((100% - 4px)*var(--level,0)); border-radius:100px; background:var(--pink); box-shadow:inset 0 5px var(--cp-sheen); transition:width .18s; }
 main { flex:1; width:100%; min-height:0; display:flex; flex-direction:column; align-items:center; overflow:clip; }
-#field { flex:1; position:relative; width:100%; container-type:size; }
+#field { flex:1; position:relative; width:100%; container-type:size; -webkit-touch-callout:none; }
 .toy { position:absolute; border:0; background:none; box-shadow:none; border-radius:30%; }
 .band { height:100%; display:flex; align-items:center; justify-content:center; gap:2vw; }
 .kit { position:relative; width:min(29vw,62cqh); aspect-ratio:.6; rotate:var(--angle); }

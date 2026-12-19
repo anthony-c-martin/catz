@@ -2,6 +2,7 @@ import { unlock, play, cheer } from './audio.ts';
 import { games, surprise, kittens } from './games.ts';
 import { balloons, cast, poses } from './cats.ts';
 import { offerInstall } from './install.ts';
+import { allowNearMisses, onPress } from './touch.ts';
 
 interface Toy {
   node: HTMLButtonElement;
@@ -215,15 +216,7 @@ function start(next: number) {
         <canvas class="face" width="800" height="400"></canvas>`);
       node.querySelector('img')!.onload = () => inflate(toy,toy.size/2);
     }
-    node.onpointerdown = event => {
-      if (event.button === 0) hit(toy);
-    };
-    node.onclick = event => {
-      if (event.detail === 0) {
-        unlock();
-        hit(toy);
-      }
-    };
+    onPress(node, () => hit(toy));
     return toy;
   });
   if (mode !== 0) frame = requestAnimationFrame(move);
@@ -274,9 +267,12 @@ function move(time: number) {
   frame = requestAnimationFrame(move);
 }
 
+allowNearMisses(field);
+field.addEventListener('touchstart',unlock,{capture:true,passive:true});
 field.addEventListener('pointerdown',unlock,true);
 // Safari can defer audio until a completed touch. Retry without replaying the hit.
 field.addEventListener('touchend',unlock,true);
+field.addEventListener('pointerup',unlock,true);
 field.addEventListener('click',unlock,true);
 field.addEventListener('keydown',unlock,true);
 

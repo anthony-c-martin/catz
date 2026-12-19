@@ -72,6 +72,39 @@ test('tilting strikes once until the phone returns to neutral', async ({ page, c
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','20');
 });
 
+test('a slightly missed touch counts once without activating distant cats', async ({ page }) => {
+  await page.goto('./');
+  const drum = page.getByRole('button',{name:'Bass drum cat'});
+  const {x, y, height} = await drum.evaluate(node => node.getBoundingClientRect().toJSON());
+  const meter = page.getByRole('progressbar');
+  await page.touchscreen.tap(x-25,y+height/2);
+  await expect(meter).toHaveAttribute('aria-valuenow','10');
+  await page.touchscreen.tap(2,y+height/2);
+  await expect(meter).toHaveAttribute('aria-valuenow','10');
+});
+
+test('holding and sliding off a box opens it immediately and scores only once', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium','Uses Chromium input events for a held finger');
+  await page.addInitScript(() => { Math.random = () => .5; });
+  await page.goto('./');
+  const drum = page.getByRole('button',{name:'Bass drum cat'});
+  for (let i=0; i<10; i++) await drum.tap();
+  const box = page.getByRole('button',{name:'Open box 1'});
+  await expect(box).toBeVisible();
+  const {x,y} = await box.evaluate(node => {
+    const r = node.getBoundingClientRect();
+    return {x:r.left+r.width/2,y:r.top+r.height*.75};
+  });
+  const input = await page.context().newCDPSession(page);
+  const meter = page.getByRole('progressbar');
+  await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  await expect(meter).toHaveAttribute('aria-valuenow','10');
+  await page.waitForTimeout(900);
+  await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+140,y}]});
+  await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await expect(meter).toHaveAttribute('aria-valuenow','10');
+});
+
 test('a completed touch unlocks playback without a second drum hit', async ({ page }) => {
   await page.addInitScript(() => {
     const session = {type:'auto'};

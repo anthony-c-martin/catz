@@ -1,5 +1,6 @@
 import { specialSound, type Surprise } from './audio.ts';
 import { bodies, cast, portraits } from './cats.ts';
+import { onPress } from './touch.ts';
 
 type Point = { x: number; y: number };
 type Reward = (x: number, y: number, index: number) => void;
@@ -84,7 +85,7 @@ function peek(field: HTMLElement,reward: Reward) {
         <path fill="var(--shade)" d="M16 12H144L156 27H4Z"/>
         <use href="#paw" transform="translate(60 35) scale(.8)"/>
       </svg>`);
-    node.onclick = () => {
+    onPress(node, () => {
       const {x,y} = center(node);
       node.querySelector('.portrait')!.animate([
         {translate:'0 55%',scale:.3,opacity:0},
@@ -94,7 +95,7 @@ function peek(field: HTMLElement,reward: Reward) {
       ],{duration:1250});
       if (Math.random()<.15) kittens(x,y,20);
       reward(x,y,i);
-    };
+    });
   });
 }
 
@@ -162,8 +163,7 @@ function hungry(field: HTMLElement,reward: Reward) {
     });
     return node;
   });
-  eater.onpointerdown = () => foods[bites%3].click();
-  eater.onclick = event => { if (!event.detail) foods[bites%3].click(); };
+  onPress(eater, () => foods[bites%3].click());
 }
 
 function sleep(field: HTMLElement,reward: Reward) {
@@ -172,7 +172,7 @@ function sleep(field: HTMLElement,reward: Reward) {
   cast(portraits,3).forEach((id,i) => {
     const node = button(field,'sleeper',`Wake kitten ${i+1}`,kitty(id)+'<span class="dream">💤</span>');
     let timer: ReturnType<typeof setTimeout>;
-    node.onclick = () => {
+    onPress(node, () => {
       clearTimeout(timer);
       node.classList.add('awake');
       const {x,y} = center(node);
@@ -181,7 +181,7 @@ function sleep(field: HTMLElement,reward: Reward) {
         node.classList.remove('awake');
         if (node.isConnected && !field.inert && !field.querySelector('.awake')) specialSound('snore');
       },1400);
-    };
+    });
   });
 }
 
