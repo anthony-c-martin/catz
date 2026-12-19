@@ -244,7 +244,8 @@ function move(time: number) {
       const row = portrait.matches ? Math.floor(index/2) : index%2;
       const t = reduced.matches ? 0 : time/1000+index*2;
       toy.x = (col+.5)/(portrait.matches ? 2 : 4) + .025*Math.sin(t) + tilt*.07;
-      toy.y = .26 + row*.39 + .075*Math.cos(t);
+      const travel = Math.min(.075, Math.max(0, .25-size/(2*h)));
+      toy.y = .25 + row*.5 + travel*Math.cos(t);
     } else {
       toy.vy += dt*1.85;
       toy.y += toy.vy*dt;
@@ -266,7 +267,7 @@ function move(time: number) {
         toy.x = Math.max(edge,Math.min(1-edge,toy.x));
       }
     }
-    const margin = mode === 1 ? size*.22 : 0;
+    const margin = mode === 1 ? size*(.27*toy.inflation-.1) : 0;
     const x = Math.max(margin,Math.min(w-size-margin,toy.x*w-size/2));
     node.style.translate = `${x}px ${toy.y*h-size/2}px`;
   }

@@ -198,7 +198,7 @@ function cameo(id: string,x: number,y: number,width: number,frames: Keyframe[],d
   image.src = `assets/${id}.webp`;
   image.className = 'cameo face';
   image.alt = '';
-  image.style.cssText = `left:${x}px;top:${y}px;width:${width}vmin`;
+  image.style.cssText = `left:${x}px;top:${y}px;--size:${width}vmin`;
   document.body.append(image);
   image.animate(reduced.matches ? [{opacity:1},{opacity:0}] : frames,
     {duration,easing:'ease-out'}).onfinish = () => image.remove();
