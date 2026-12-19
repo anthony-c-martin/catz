@@ -230,6 +230,25 @@ output:empty { display:none; }
 .snack span { pointer-events:none; }
 .snack:not(:active) { animation:float 1s infinite alternate; }
 .snack:nth-child(2) { animation-delay:-.6s; }
+.reef { gap:0; }
+.rainbow-cat { width:33%; height:min(60cqh,40vw); bottom:17%; }
+.rainbow-cat .art { width:auto; isolation:isolate; }
+.rainbow-cat img { display:block; height:100%; }
+.stripes {
+  position:absolute; inset:0; mask-size:100% 100%; mix-blend-mode:color;
+  background:linear-gradient(155deg,var(--cp-danger),var(--cp-warning),var(--gold),var(--cp-success),var(--cp-link),var(--cp-accent),var(--cp-danger));
+  animation:prism 4s linear infinite, appear .9s ease-out;
+}
+@keyframes prism { to { filter:hue-rotate(360deg); } }
+@keyframes appear { from { opacity:0; } }
+.playground .big-fish { position:absolute; inset:auto 0 1%; margin:auto; width:min(78vw,75cqh); cursor:grab; z-index:2; }
+.big-fish svg { width:100%; filter:drop-shadow(0 4px 0 var(--white)); }
+@media (max-aspect-ratio:4/5) {
+  .reef { display:grid; grid-template-columns:repeat(2,50%); grid-template-rows:repeat(2,38%); align-content:start; }
+  .rainbow-cat { width:100%; height:min(37cqh,60vw); bottom:auto; }
+  .rainbow-cat:nth-child(2) { grid-column:1/3; grid-row:1; }
+  .playground .big-fish { width:min(84vw,50cqh); }
+}
 .cameo { position:fixed; pointer-events:none; translate:-50% -50%; width:var(--size); }
 .cameo[src*="/cat"] { width:calc(var(--size) * var(--cat-scale)); }
 @keyframes squish { 50% { scale:.9 1.12; } }

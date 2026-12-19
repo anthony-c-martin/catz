@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('all ten games work offline and rotate only after ten actions', async ({ page, context }) => {
+test('all eleven games work offline and rotate only after ten actions', async ({ page, context }) => {
   test.setTimeout(60000);
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -25,7 +25,7 @@ test('all ten games work offline and rotate only after ten actions', async ({ pa
   const main = page.getByRole('main');
   const played = new Set<string>();
   const scenes = new Set<string | null>();
-  for (let round = 0; round < 10; round++) {
+  for (let round = 0; round < 11; round++) {
     await expect(meter).toHaveAttribute('aria-valuenow', '0');
     const name = await main.getAttribute('aria-label');
     if (!name) throw new Error('Missing game name');
@@ -85,7 +85,7 @@ test('a slightly missed touch counts once without activating distant cats', asyn
 
 test('holding and sliding off a box opens it immediately and scores only once', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium','Uses Chromium input events for a held finger');
-  await page.addInitScript(() => { Math.random = () => .4; });
+  await page.addInitScript(() => { Math.random = () => .35; });
   await page.goto('./');
   const drum = page.getByRole('button',{name:'Bass drum cat'});
   for (let i=0; i<10; i++) await drum.tap();
@@ -127,7 +127,7 @@ test('a completed touch unlocks playback without a second drum hit', async ({ pa
 
 test.describe('full-screen gestures', () => {
   test('magnet recovers from a swallowed release and scatters on interruption', async ({ page }) => {
-    await page.addInitScript(() => { Math.random = () => .5; });
+    await page.addInitScript(() => { Math.random = () => .45; });
     await page.goto('./');
     const drum = page.getByRole('button',{name:'Bass drum cat'});
     for (let i=0;i<10;i++) await drum.tap();
@@ -157,7 +157,7 @@ test.describe('full-screen gestures', () => {
   });
 
   test('holding the washer spins until release, then flings the cats', async ({ page }) => {
-    await page.addInitScript(() => { Math.random = () => .8; });
+    await page.addInitScript(() => { Math.random = () => .75; });
     await page.goto('./');
     const drum = page.getByRole('button',{name:'Bass drum cat'});
     for (let i=0;i<10;i++) await drum.tap();
@@ -173,7 +173,7 @@ test.describe('full-screen gestures', () => {
   });
 
   test('a flush pulls the cats into the drain and brings them back', async ({ page }) => {
-    await page.addInitScript(() => { Math.random = () => .99; });
+    await page.addInitScript(() => { Math.random = () => .85; });
     await page.goto('./');
     const drum = page.getByRole('button',{name:'Bass drum cat'});
     for (let i=0;i<10;i++) await drum.tap();
@@ -186,6 +186,26 @@ test.describe('full-screen gestures', () => {
     await expect.poll(width).toBeCloseTo(initial,0);
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','10');
   });
+});
+
+test('rainbow cats accept a dragged fish, a fish tap and a direct cat tap', async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => .99; });
+  await page.goto('./');
+  const drum = page.getByRole('button',{name:'Bass drum cat'});
+  for (let i=0;i<10;i++) await drum.tap();
+  const fish = page.getByRole('button',{name:'Feed the giant fish to a cat'});
+  const cats = page.locator('.rainbow-cat');
+  const meter = page.getByRole('progressbar');
+  await expect(fish).toBeVisible();
+  await fish.dragTo(cats.nth(2));
+  await expect(cats.nth(2).locator('.sing')).toBeAttached();
+  await expect(meter).toHaveAttribute('aria-valuenow','10');
+  await expect(fish.locator('svg')).toHaveCSS('translate','none');
+  await fish.tap();
+  await expect(cats.first().locator('.sing')).toBeAttached();
+  await expect(meter).toHaveAttribute('aria-valuenow','20');
+  await cats.nth(1).tap();
+  await expect(meter).toHaveAttribute('aria-valuenow','30');
 });
 
 test('the dog is audible while the other sounds are muted', async ({ page }) => {

@@ -185,6 +185,73 @@ function hungry(field: HTMLElement,reward: Reward) {
   onPress(eater, () => foods[bites%3].click());
 }
 
+function rainbow(field: HTMLElement,reward: Reward) {
+  field.classList.add('reef');
+  let next = 0;
+  const cats = cast(portraits,3).map((id,i) => {
+    const node = button(field,`rainbow-cat cat${id}`,`Feed rainbow cat ${i+1}`,
+      `${cat(id)}<span class="stripes" style="mask-image:url(assets/cat${id}.webp)"></span>`);
+    onPress(node,() => feed(i));
+    return node;
+  });
+  const fish = button(field,'big-fish','Feed the giant fish to a cat',`
+    <svg viewBox="0 0 310 138" stroke-width="5" aria-hidden="true">
+      <path fill="var(--pink)" d="M85 36Q130 -18 183 21L168 49M96 103Q133 151 179 116L160 94"/>
+      <path fill="var(--gold)" d="M211 70Q270 8 303 12L282 69 303 126Q261 122 211 70Z"/>
+      <path fill="var(--blue)" d="M8 69C45 -6 172 -8 242 69 172 146 45 144 8 69Z"/>
+      <path fill="var(--cream)" d="M8 69Q32 26 91 16Q124 65 91 122Q32 112 8 69Z"/>
+      <circle fill="var(--white)" cx="62" cy="55" r="23"/>
+      <circle fill="var(--ink)" cx="56" cy="49" r="9"/>
+      <path fill="none" d="M16 82Q40 99 52 83M174 41q24 13 0 26q24 13 0 26M202 56q24 13 0 26"/>
+      <path fill="var(--pink)" d="M117 68Q174 32 152 91Q136 91 117 68Z"/>
+    </svg>`);
+  const sprite = fish.querySelector('svg')!;
+  let travel: Animation | undefined;
+  let target = 0;
+  function feed(i: number) {
+    const node = cats[i];
+    const art = node.querySelector('.art')!;
+    const bounds = art.getBoundingClientRect();
+    const style = getComputedStyle(node);
+    const x = bounds.left+bounds.width*parseFloat(style.getPropertyValue('--eye-x'))/100;
+    const y = bounds.top+bounds.height*parseFloat(style.getPropertyValue('--mouth'))/100;
+    const from = center(sprite);
+    const home = center(fish);
+    travel?.cancel();
+    sprite.style.translate = '';
+    if (!reduced.matches) {
+      travel = sprite.animate([
+        {translate:`${from.x-home.x}px ${from.y-home.y}px`},
+        {translate:`${x-home.x}px ${y-home.y}px`,scale:.06,offset:.6},
+        {translate:'0 0',scale:0,offset:.61},
+        {translate:'0 0',scale:1}
+      ],{duration:560,easing:'ease-out'});
+      node.querySelector('.stripes')!.animate([{opacity:0},{opacity:1}],720);
+    }
+    next = (i+1)%cats.length;
+    reward(x,y,i,node);
+  }
+  gesture(fish,(point,start) => {
+    travel?.cancel();
+    const dx = point.x-start.x, dy = point.y-start.y;
+    sprite.style.translate = `${dx}px ${dy}px`;
+    target = next;
+    if (Math.hypot(dx,dy)<24) return;
+    let nearest = Infinity;
+    cats.forEach((node,i) => {
+      const {x,y} = center(node);
+      const distance = Math.hypot(point.x-x,point.y-y);
+      if (distance < nearest) {
+        nearest = distance;
+        target = i;
+      }
+    });
+  },success => {
+    if (success) feed(target);
+    else sprite.style.translate = '';
+  });
+}
+
 function sleep(field: HTMLElement,reward: Reward) {
   field.classList.add('trio');
   specialSound('snore');
@@ -269,7 +336,8 @@ export const games = [
   {name:'Hungry Kitties',setup:hungry},
   {name:'Sleepy Kitties',setup:sleep},
   {name:'Cat Washing Machine',setup:(field: HTMLElement,reward: Reward) => spinGame(field,reward,false)},
-  {name:'Cat Flush',setup:(field: HTMLElement,reward: Reward) => spinGame(field,reward,true)}
+  {name:'Cat Flush',setup:(field: HTMLElement,reward: Reward) => spinGame(field,reward,true)},
+  {name:'Rainbow Cats',setup:rainbow}
 ];
 
 function cameo(id: string,x: number,y: number,width: number,frames: Keyframe[],duration: number) {

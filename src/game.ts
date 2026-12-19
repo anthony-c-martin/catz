@@ -235,8 +235,8 @@ function start(next: number) {
   if (tootAt === surpriseAt) tootAt = 10;
   field.inert = false;
   $('main').ariaLabel = modes[mode];
-  sky.dataset.scene = ['disco','dots','waves','stripes','dots','disco','stripes','waves','dots','waves'][mode];
-  sky.style.setProperty('--sky-color',`var(--${['gold','pink','blue','gold','blue','pink','pink','blue','gold','blue'][mode]})`);
+  sky.dataset.scene = ['disco','dots','waves','stripes','dots','disco','stripes','waves','dots','waves','disco'][mode];
+  sky.style.setProperty('--sky-color',`var(--${['gold','pink','blue','gold','blue','pink','pink','blue','gold','blue','blue'][mode]})`);
   for (const icon of sky.querySelectorAll('svg')) {
     const shapes = ['paw','star','music','heart','bolt'];
     icon.querySelector('use')!.setAttribute('href',`#${shapes[Math.floor(Math.random()*shapes.length)]}`);
@@ -281,7 +281,7 @@ function start(next: number) {
 
 // Keep each button's hit box steady even when the cat squashes or flies away.
 function wrapArtwork() {
-  for (const node of field.querySelectorAll('.kit,.bubble,.drop,.elastic,.parcel,.eater,.sleeper')) {
+  for (const node of field.querySelectorAll('.kit,.bubble,.drop,.elastic,.parcel,.eater,.sleeper,.rainbow-cat')) {
     const art = document.createElement('span');
     art.className = 'art';
     art.append(...node.childNodes);

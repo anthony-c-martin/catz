@@ -83,9 +83,10 @@ export function play(mode: number, index: number, size: number, toot: boolean) {
     [650,460,320,220].forEach((f,i) => tone(f/2,f,.16,.13,i*.085,'triangle'));
   } else if (mode === 4) tone(150,900,.25,.16);
   else if (mode === 5) tone(1050,140,.37,.12);
-  else if (mode === 6) {
+  else if (mode === 6 || mode === 10) {
     tone(370,95,.12,.2,0,'triangle');
     tone(132,56,.42,.12,.36,'triangle');
+    if (mode === 10) [523,659,784].forEach((f,i) => tone(f,f*1.5,.25,.09,.26+i*.07));
   } else if (mode === 7) tone(370,780,.25,.09);
   else if (mode === 8) {
     for (let i=0;i<6;i++) tone(160+i*42,80,.17,.12,i*.065,'triangle');
