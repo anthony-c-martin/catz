@@ -1,6 +1,6 @@
 # catz
 
-[Play catz](https://anthony-c-martin.github.io/catz/) — eight touch-first cat games.
+[Play catz](https://anthony-c-martin.github.io/catz/) — ten touch-first cat games.
 Tap, hold or drag to fill the paw meter. Tap games respond on first contact,
 even a little outside the target. Drag games count the release, so there's
 no need to lift a finger quickly. After ten actions, the game switches
@@ -12,6 +12,11 @@ offer native installation, the button shows manual steps.
 Tap a cat to start audio. On iPhone, catz requests media playback mode so
 sound can play in Silent Mode. If your browser doesn't support that mode,
 turn off Silent Mode and check the media volume.
+
+Hold anywhere in Cat Washing Machine to speed up the spin, then release
+to fling the cats. Tap anywhere in Cat Flush to send them down the whirlpool
+and back out. Watch for wobbly singing cats, surprise fart launches and
+Casper's increasingly silly disguises.
 
 ## Development
 

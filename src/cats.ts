@@ -17,6 +17,13 @@ export const balloons = [3,4,5,6,7,8,9,10,11,12,14] as const;
 export const bodies = [...balloons,13] as const;
 export const portraits = [5,6,7,11,14] as const;
 
+// Mouth centers in the original, uncropped photo sprites.
+export const mouths = [
+  [.68,.55],[.46,.28],[.34,.33],[.22,.23],[.28,.52],
+  [.4,.44],[.51,.63],[.37,.26],[.64,.24],[.74,.34],
+  [.31,.3],[.48,.41],[.65,.42],[.76,.53],[.34,.37]
+];
+
 export function cast<T>(pool: readonly T[], count = pool.length) {
   const choices = [...pool];
   return Array.from({length:count}, () =>

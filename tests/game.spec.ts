@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('all eight games work offline and rotate only after ten actions', async ({ page, context }) => {
+test('all ten games work offline and rotate only after ten actions', async ({ page, context }) => {
   test.setTimeout(60000);
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -10,7 +10,7 @@ test('all eight games work offline and rotate only after ten actions', async ({ 
   await page.goto('about:blank');
   await page.goto('./');
   const offlineFiles = ['app.webmanifest','assets/icon180.png','assets/icon192.png',
-    'assets/icon512.png','assets/meow.mp3','assets/woof.mp3'];
+    'assets/icon512.png','assets/meow.mp3','assets/woof.mp3','assets/dog.webp'];
   for (const file of offlineFiles) {
     const response = await page.evaluate(async url => {
       const result = await fetch(url);
@@ -25,7 +25,7 @@ test('all eight games work offline and rotate only after ten actions', async ({ 
   const main = page.getByRole('main');
   const played = new Set<string>();
   const scenes = new Set<string | null>();
-  for (let round = 0; round < 8; round++) {
+  for (let round = 0; round < 10; round++) {
     await expect(meter).toHaveAttribute('aria-valuenow', '0');
     const name = await main.getAttribute('aria-label');
     if (!name) throw new Error('Missing game name');
@@ -85,7 +85,7 @@ test('a slightly missed touch counts once without activating distant cats', asyn
 
 test('holding and sliding off a box opens it immediately and scores only once', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium','Uses Chromium input events for a held finger');
-  await page.addInitScript(() => { Math.random = () => .5; });
+  await page.addInitScript(() => { Math.random = () => .4; });
   await page.goto('./');
   const drum = page.getByRole('button',{name:'Bass drum cat'});
   for (let i=0; i<10; i++) await drum.tap();
@@ -118,10 +118,74 @@ test('a completed touch unlocks playback without a second drum hit', async ({ pa
       }
     };
   });
+
   await page.goto('./');
   await page.getByRole('button',{name:'Bass drum cat'}).tap();
   await expect(page.locator('html')).toHaveAttribute('data-resumed','playback');
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','10');
+});
+
+test.describe('full-screen gestures', () => {
+  test('magnet recovers from a swallowed release and scatters on interruption', async ({ page }) => {
+    await page.addInitScript(() => { Math.random = () => .5; });
+    await page.goto('./');
+    const drum = page.getByRole('button',{name:'Bass drum cat'});
+    for (let i=0;i<10;i++) await drum.tap();
+    const pad = page.locator('.magnet');
+    await expect(pad).toBeVisible();
+    const spread = () => pad.locator('img').evaluateAll(images => {
+      const xs = images.map(image => image.getBoundingClientRect().x);
+      return Math.max(...xs)-Math.min(...xs);
+    });
+    await page.evaluate(() => {
+      for (const name of ['pointerup','lostpointercapture','touchend']) {
+        window.addEventListener(name,event => event.stopImmediatePropagation(),{capture:true,once:true});
+      }
+    });
+    await pad.tap();
+    await expect.poll(spread).toBeLessThan(140);
+    await pad.tap();
+    await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','10');
+    await expect.poll(spread).toBeGreaterThan(200);
+    await page.mouse.move(180,400);
+    await page.mouse.down();
+    await expect.poll(spread).toBeLessThan(140);
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await expect.poll(spread).toBeGreaterThan(200);
+    await page.mouse.up();
+    await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','10');
+  });
+
+  test('holding the washer spins until release, then flings the cats', async ({ page }) => {
+    await page.addInitScript(() => { Math.random = () => .8; });
+    await page.goto('./');
+    const drum = page.getByRole('button',{name:'Bass drum cat'});
+    for (let i=0;i<10;i++) await drum.tap();
+    const wheel = page.locator('.washer .wheel');
+    await expect(wheel).toBeVisible();
+    await page.mouse.move(180,400);
+    await page.mouse.down();
+    await expect(wheel).not.toHaveCSS('rotate','none');
+    await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','0');
+    await page.mouse.up();
+    await expect(wheel.locator('.rider').first()).not.toHaveCSS('translate','none');
+    await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','10');
+  });
+
+  test('a flush pulls the cats into the drain and brings them back', async ({ page }) => {
+    await page.addInitScript(() => { Math.random = () => .99; });
+    await page.goto('./');
+    const drum = page.getByRole('button',{name:'Bass drum cat'});
+    for (let i=0;i<10;i++) await drum.tap();
+    const wheel = page.locator('.flush .wheel');
+    await expect(wheel).toBeVisible();
+    const width = () => wheel.evaluate(node => node.getBoundingClientRect().width);
+    const initial = await width();
+    await page.touchscreen.tap(30,120);
+    await expect.poll(width,{intervals:[40]}).toBeLessThan(initial*.4);
+    await expect.poll(width).toBeCloseTo(initial,0);
+    await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','10');
+  });
 });
 
 test('the dog is audible while the other sounds are muted', async ({ page }) => {

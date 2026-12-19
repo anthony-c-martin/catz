@@ -68,7 +68,7 @@ export function unlock() {
   if (context.state !== 'running') resume();
 }
 
-export function play(mode: number, index: number, size = 0) {
+export function play(mode: number, index: number, size: number, toot: boolean) {
   if (mode === 0) {
     const drum = [110, 58, 210][index];
     tone(drum * 3, drum, .36, .34, 0, 'triangle');
@@ -87,12 +87,27 @@ export function play(mode: number, index: number, size = 0) {
     tone(370,95,.12,.2,0,'triangle');
     tone(132,56,.42,.12,.36,'triangle');
   } else if (mode === 7) tone(370,780,.25,.09);
+  else if (mode === 8) {
+    for (let i=0;i<6;i++) tone(160+i*42,80,.17,.12,i*.065,'triangle');
+  } else if (mode === 9) {
+    tone(520,65,.85,.1,0,'triangle');
+    for (let i=0;i<10;i++) {
+      const pitch = 220+Math.random()*480;
+      tone(pitch,pitch*1.8,.12,.09,i*.074);
+    }
+  }
   else tone(490, 115, .19, .16, 0, 'triangle');
 
-  if (performance.now() - lastVoice < 270) return;
+  if (toot) {
+    for (let i=0;i<11;i++) tone(160-i*8,55,.095,.105,i*.037,'sawtooth');
+    tone(95,44,.56,.19,0,'triangle');
+    return 0;
+  }
+  if (performance.now() - lastVoice < 270) return 0;
   lastVoice = performance.now();
   const rate = [.8, 1.12, 1.45, .93, 1.28, 1.62][index] * (.91 + Math.random() * .18);
   voice(rate);
+  return meow ? meow.duration*1000/rate : 520;
 }
 
 function playSample(buffer: AudioBuffer, rate: number, volume: number, output: AudioNode, delay = 0) {
@@ -120,7 +135,7 @@ export function cheer() {
 
 export type Surprise = 'mega' | 'choir' | 'dog' | 'rainbow' | 'flip' | 'kittens';
 
-export function specialSound(kind: Surprise | 'snore') {
+export function specialSound(kind: Surprise | 'snore', imitation = false) {
   if (kind === 'mega') voice(.52);
   if (kind === 'choir') [.75,.945,1.125,1.5].forEach(voice);
   if (kind === 'dog') {
@@ -130,6 +145,10 @@ export function specialSound(kind: Surprise | 'snore') {
     // The dog barks outside the muted music and cat mix as it peeks up.
     if (woof) playSample(woof,1,.32,context.destination,.25);
     else tone(320,85,.26,.17,.25,'triangle',context.destination);
+    if (imitation) {
+      if (meow) playSample(meow,.77,.74,context.destination,.69);
+      else tone(280,620,.48,.12,.69,'triangle',context.destination);
+    }
   }
   if (kind === 'snore') {
     tone(90,144,.56,.06,0,'triangle');

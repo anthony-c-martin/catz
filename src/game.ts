@@ -1,6 +1,6 @@
 import { unlock, play, cheer } from './audio.ts';
 import { games, surprise, kittens } from './games.ts';
-import { balloons, cast, poses } from './cats.ts';
+import { balloons, cast, mouths, poses } from './cats.ts';
 import { offerInstall } from './install.ts';
 import { allowNearMisses, onPress } from './touch.ts';
 
@@ -34,6 +34,7 @@ let mode = 0, score = 0, frame = 0, tilt = 0, lastTime = 0;
 let toys: Toy[] = [];
 let remaining: number[] = [];
 let surpriseAt: number;
+let tootAt: number;
 
 function sticker(shape: string, color: string) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -98,6 +99,7 @@ function progress(value: number) {
 }
 
 function nextBody(toy: Toy) {
+  toy.node.querySelector('.sing')?.remove();
   do {
     toy.photo = (toy.photo + 1) % fullBodies.length;
   } while (toys.some(other => other !== toy && other.photo === toy.photo));
@@ -131,12 +133,63 @@ function inflate(toy: Toy, amount: number) {
   toy.inflation = amount;
 }
 
+function react(node: HTMLElement,index: number,size = 0) {
+  const art = node.querySelector<HTMLElement>('.art');
+  const popping = mode === 1 && size === 3;
+  const toot = !!art && score === tootAt && !popping;
+  const duration = play(mode,index,size,toot);
+  if (reduced.matches) return;
+  const targets = art ? [art] : node.querySelectorAll<HTMLElement>('.pull,.rider');
+  for (const target of targets) {
+    for (const motion of target.getAnimations()) {
+      if (motion.id === 'jelly') motion.cancel();
+    }
+    target.animate([
+      {scale:'1.21 .74'},{scale:'.86 1.18'},{scale:'1.12 .9'},
+      {scale:'.94 1.06'},{scale:'1.03 .97'},{scale:'1'}
+    ],{id:'jelly',duration:860,easing:'ease-out'});
+  }
+  if (toot) {
+    const rect = node.getBoundingClientRect();
+    const side = rect.left+rect.width/2 < innerWidth/2 ? 1 : -1;
+    const up = rect.top < innerHeight*.24 ? 1 : -1;
+    const cloud = document.createElement('span');
+    cloud.className = 'puff';
+    cloud.textContent = '💨';
+    cloud.style.cssText = `left:${rect.left+rect.width/2}px;top:${rect.top+rect.height*.7}px`;
+    document.body.append(cloud);
+    cloud.animate([{scale:.25},{scale:1.3,offset:.45},{scale:1.6,opacity:0}],750).onfinish = () => cloud.remove();
+    art.animate([{}, {transform:`translate(${side*21}vmin,${up*33}vmin) rotate(${side*24}deg)`,offset:.36},{}],
+      {duration:820,easing:'ease-out'});
+  } else if (duration && !popping) {
+    const singer = targets[Math.floor(Math.random()*targets.length)];
+    const image = singer.querySelector('img')!;
+    if (!image.naturalWidth) return;
+    const id = Number(image.src.match(/cat(\d+)\.webp/)![1]);
+    const [mx,my] = mouths[id];
+    const balloon = mode === 1;
+    const ratio = image.naturalWidth/image.naturalHeight;
+    const height = balloon ? node.offsetHeight*Math.min(.88,.8/ratio)*(1+.06*size)
+      : Math.min(image.offsetHeight,image.offsetWidth/ratio);
+    const x = balloon ? node.offsetWidth/2 : image.offsetLeft+image.offsetWidth/2;
+    const y = balloon ? node.offsetHeight/2 : image.offsetTop+image.offsetHeight/2;
+    const parent = image.parentElement!;
+    parent.querySelector('.sing')?.remove();
+    const mouth = document.createElement('span');
+    mouth.className = 'sing';
+    mouth.style.cssText = `left:${x+(mx-.5)*height*ratio}px;top:${y+(my-.5)*height}px;width:${height*.21}px`;
+    parent.append(mouth);
+    mouth.animate([{scale:'.7 .1'},{scale:'1 1.3',offset:.22},{scale:'1.2 .72',offset:.5},
+      {scale:'.86 1.15',offset:.7},{scale:'.6 .05'}],duration).onfinish = () => mouth.remove();
+  }
+}
+
 function hit(toy: Toy) {
   if (score === 100 || toy.popping) return;
   const {node,index} = toy;
   const rect = node.getBoundingClientRect();
   const popping = mode === 1 && ++toy.size === 3;
-  play(mode,index,toy.size);
+  react(node,index,toy.size);
   burst(rect.left+rect.width/2,rect.top+rect.height*(mode === 0 ? .69 : .4),popping ? 24 : 8);
   if (mode === 0) {
     const paw = node.querySelectorAll('.foreleg')[toy.beats++ % 2];
@@ -178,10 +231,12 @@ function start(next: number) {
   mode = next;
   progress(0);
   surpriseAt = (3 + Math.floor(Math.random()*5))*10;
+  tootAt = (1+Math.floor(Math.random()*8))*10;
+  if (tootAt === surpriseAt) tootAt = 10;
   field.inert = false;
   $('main').ariaLabel = modes[mode];
-  sky.dataset.scene = ['disco','dots','waves','stripes','dots','disco','stripes','waves'][mode];
-  sky.style.setProperty('--sky-color',`var(--${['gold','pink','blue','gold','blue','pink','pink','blue'][mode]})`);
+  sky.dataset.scene = ['disco','dots','waves','stripes','dots','disco','stripes','waves','dots','waves'][mode];
+  sky.style.setProperty('--sky-color',`var(--${['gold','pink','blue','gold','blue','pink','pink','blue','gold','blue'][mode]})`);
   for (const icon of sky.querySelectorAll('svg')) {
     const shapes = ['paw','star','music','heart','bolt'];
     icon.querySelector('use')!.setAttribute('href',`#${shapes[Math.floor(Math.random()*shapes.length)]}`);
@@ -189,12 +244,13 @@ function start(next: number) {
   field.replaceChildren();
   if (mode >= 3) {
     field.className = 'playground';
-    games[mode-3].setup(field, (x,y,index) => {
+    games[mode-3].setup(field, (x,y,index,target) => {
       if (score === 100) return;
-      play(mode,index);
+      react(target,index);
       burst(x,y,9);
       progress(score+10);
     });
+    wrapArtwork();
     return;
   }
   field.className = ['band','','shower'][mode];
@@ -219,7 +275,18 @@ function start(next: number) {
     onPress(node, () => hit(toy));
     return toy;
   });
+  wrapArtwork();
   if (mode !== 0) frame = requestAnimationFrame(move);
+}
+
+// Keep each button's hit box steady even when the cat squashes or flies away.
+function wrapArtwork() {
+  for (const node of field.querySelectorAll('.kit,.bubble,.drop,.elastic,.parcel,.eater,.sleeper')) {
+    const art = document.createElement('span');
+    art.className = 'art';
+    art.append(...node.childNodes);
+    node.append(art);
+  }
 }
 
 function move(time: number) {
